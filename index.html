@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cube Studio | Websites and interactive 3D</title>
+<meta name="description" content="Cube Studio builds websites and interactive 3D pages for businesses in the US.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700;800&display=swap">
+<style>
+:root {
+  --bg: #e6ebee;
+  --ink: #14213d;
+  --red: #ff4b2b;
+  --yellow: #ffc629;
+  --blue: #1f5eff;
+  --size: clamp(150px, 24vw, 280px);
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1.125rem/1.55 "Bricolage Grotesque", system-ui, sans-serif;
+}
+header, main, footer { max-width: 1120px; margin: auto; padding: 24px; }
+header { font-weight: 800; font-size: 1.25rem; }
+.hero {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 48px;
+  align-items: center;
+  min-height: 72vh;
+}
+h1 { font-size: clamp(2.5rem, 6.5vw, 5rem); line-height: 1; letter-spacing: -.03em; font-weight: 800; }
+.hero p { margin-top: 24px; max-width: 34ch; font-size: 1.25rem; }
+.stage {
+  display: grid;
+  place-items: center;
+  min-height: calc(var(--size) * 1.8);
+  perspective: 1000px;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.stage:active { cursor: grabbing; }
+.cube { position: relative; width: var(--size); height: var(--size); transform-style: preserve-3d; }
+.cube i { position: absolute; inset: 0; border: 3px solid var(--ink); }
+.cube i:nth-child(1) { background: var(--red); transform: translateZ(calc(var(--size) / 2)); }
+.cube i:nth-child(2) { background: var(--red); transform: rotateY(180deg) translateZ(calc(var(--size) / 2)); }
+.cube i:nth-child(3) { background: var(--blue); transform: rotateY(90deg) translateZ(calc(var(--size) / 2)); }
+.cube i:nth-child(4) { background: var(--blue); transform: rotateY(-90deg) translateZ(calc(var(--size) / 2)); }
+.cube i:nth-child(5) { background: var(--yellow); transform: rotateX(90deg) translateZ(calc(var(--size) / 2)); }
+.cube i:nth-child(6) { background: var(--yellow); transform: rotateX(-90deg) translateZ(calc(var(--size) / 2)); }
+h2 { font-size: 2.25rem; letter-spacing: -.02em; margin: 48px 0 24px; }
+.services { list-style: none; padding: 0; border-top: 3px solid var(--ink); }
+.services li { display: grid; grid-template-columns: 1fr 1.4fr; gap: 24px; padding: 24px 0; border-bottom: 3px solid var(--ink); }
+.services strong { font-size: 1.5rem; line-height: 1.2; }
+footer { padding-block: 64px 32px; }
+@media (max-width: 720px) {
+  .hero { grid-template-columns: 1fr; gap: 16px; padding-top: 24px; }
+  .services li { grid-template-columns: 1fr; gap: 8px; }
+}
+</style>
+</head>
+<body>
+<header>Cube Studio</header>
+<main>
+  <section class="hero">
+    <div>
+      <h1>Websites with another dimension.</h1>
+      <p>Cube Studio builds clear, fast websites and interactive 3D for businesses in the US. Drag the cube to try it.</p>
+    </div>
+    <div class="stage" id="stage" aria-hidden="true">
+      <div class="cube" id="cube"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </section>
+  <section>
+    <h2>What we build</h2>
+    <ul class="services">
+      <li><strong>Business websites</strong><span>Pages that say what you do, look right on a phone and load quickly.</span></li>
+      <li><strong>Interactive 3D</strong><span>Products and scenes your visitors can turn around and explore.</span></li>
+      <li><strong>Landing pages</strong><span>One focused page for an ad, a launch or an offer.</span></li>
+    </ul>
+  </section>
+</main>
+<footer>Cube Studio</footer>
+<script>
+const stage = document.getElementById("stage");
+const cube = document.getElementById("cube");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let x = -24, y = 35, dragging = false, lastX = 0, lastY = 0;
+stage.addEventListener("pointerdown", e => {
+  dragging = true; lastX = e.clientX; lastY = e.clientY;
+  stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener("pointermove", e => {
+  if (!dragging) return;
+  y += (e.clientX - lastX) * 0.5;
+  x -= (e.clientY - lastY) * 0.5;
+  lastX = e.clientX; lastY = e.clientY;
+});
+["pointerup", "pointercancel"].forEach(n => stage.addEventListener(n, () => { dragging = false; }));
+function draw() {
+  if (!dragging && !still) y += 0.2;
+  cube.style.transform = "rotateX(" + x + "deg) rotateY(" + y + "deg)";
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
